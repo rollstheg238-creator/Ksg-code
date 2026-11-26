@@ -250,11 +250,17 @@
 
   .auth-logo .crest {
 
-    width: clamp(48px, 8vw, 72px); height: clamp(48px, 8vw, 72px);
+    width: clamp(56px, 8vw, 76px); height: clamp(56px, 8vw, 76px);
 
-    background: linear-gradient(135deg, var(--ksg-gold), var(--ksg-gold-light));
+    background: #ffffff;
+
+    border: 2px solid var(--ksg-gold);
 
     border-radius: 50%;
+
+    padding: 6px;
+
+    overflow: hidden;
 
     display: inline-flex;
 
@@ -262,11 +268,15 @@
 
     justify-content: center;
 
-    font-size: clamp(20px, 4vw, 32px);
-
     margin-bottom: clamp(8px, 2vw, 14px);
 
     box-shadow: 0 8px 24px rgba(201,168,76,0.35);
+
+  }
+
+  .auth-logo .crest img {
+
+    width: 100%; height: 100%; object-fit: contain; display: block;
 
   }
 
@@ -472,19 +482,19 @@
 
   .nav-badge { margin-left: auto; background: var(--ksg-gold); color: var(--ksg-dark); font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
 
-  .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.06); margin-top: auto; }
+  .sidebar-footer { padding: 8px 12px; border-top: 1px solid rgba(255,255,255,0.06); margin-top: auto; }
 
-  .user-info { display: flex; align-items: center; gap: 10px; padding: 8px; }
+  .user-info { display: flex; align-items: center; gap: 9px; padding: 4px 6px; }
 
-  .user-avatar { width: 36px; height: 36px; background: linear-gradient(135deg, var(--ksg-gold), var(--ksg-gold-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--ksg-dark); font-size: 0.85rem; flex-shrink: 0; }
+  .user-avatar { width: 30px; height: 30px; background: linear-gradient(135deg, var(--ksg-gold), var(--ksg-gold-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--ksg-dark); font-size: 0.78rem; flex-shrink: 0; }
 
   .user-details { flex: 1; min-width: 0; }
 
-  .user-name { color: var(--ksg-white); font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-name { color: var(--ksg-white); font-size: 0.82rem; line-height: 1.15; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .user-role { color: var(--ksg-gray); font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { color: var(--ksg-gray); font-size: 0.68rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .btn-logout { background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.8); font-size: 1.1rem; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .btn-logout { background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.8); font-size: 1rem; padding: 2px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
   .btn-logout:hover { color: var(--ksg-danger); }
 
@@ -1950,7 +1960,7 @@
 
     <div class="auth-logo">
 
-      <div class="crest">🏛️</div>
+      <div class="crest"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgdizDs6Bd4FrjzRDawVLZC-KvI-mpLoxoTtI2UL9kDQgmUe_KdTIYp9M&s=10" alt="KSG Logo" onerror="this.onerror=null;this.src='ksg-logo.jpg';"></div>
 
       <h1>Kenya School of Government</h1>
 
