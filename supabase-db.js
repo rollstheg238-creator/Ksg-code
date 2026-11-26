@@ -158,11 +158,16 @@ window.KSGDb = (function () {
 
   async function insertTag(tag, userEmail, userId) {
     const sb = db();
-    const { data, error } = await sb
+    const row = tagToRow(tag, userEmail, userId);
+    let { data, error } = await sb
       .from('tags')
-      .insert(tagToRow(tag, userEmail, userId))
+      .insert(row)
       .select('*')
       .single();
+    if (error && /picture_data/i.test(error.message || '') && !row.picture_data) {
+      const { picture_data, ...rowWithoutPicture } = row;
+      ({ data, error } = await sb.from('tags').insert(rowWithoutPicture).select('*').single());
+    }
     if (error) throw error;
     invalidateCache();
     return mapTag(data);
@@ -171,7 +176,11 @@ window.KSGDb = (function () {
   async function insertTags(tags, userEmail, userId) {
     const sb = db();
     const rows = tags.map((t) => tagToRow(t, userEmail, userId));
-    const { data, error } = await sb.from('tags').insert(rows).select('*');
+    let { data, error } = await sb.from('tags').insert(rows).select('*');
+    if (error && /picture_data/i.test(error.message || '')) {
+      const rowsWithoutPicture = rows.map(({ picture_data, ...rest }) => rest);
+      ({ data, error } = await sb.from('tags').insert(rowsWithoutPicture).select('*'));
+    }
     if (error) throw error;
     invalidateCache();
     return (data || []).map(mapTag);
