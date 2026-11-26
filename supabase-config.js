@@ -131,7 +131,7 @@ window.KSGDb = (function () {
 
   async function clearLogs(userRole) {
     const client = getClient();
-    if (userRole !== 'superadmin') throw new Error('Only superadmins can clear logs');
+    if (userRole !== 'admin' && userRole !== 'superadmin') throw new Error('Only admins can clear logs');
     const { error } = await client.from('activity_logs').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     if (error) throw error;
   }

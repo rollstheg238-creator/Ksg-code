@@ -7,6 +7,7 @@ window.KSGDb = (function () {
     tags: null,
     logs: null,
     settings: null,
+    userStats: null,
     timestamp: null
   };
   const CACHE_DURATION = 30000; // 30 seconds
@@ -27,6 +28,7 @@ window.KSGDb = (function () {
     cache.tags = null;
     cache.logs = null;
     cache.settings = null;
+    cache.userStats = null;
     cache.timestamp = null;
   }
 
@@ -119,22 +121,43 @@ window.KSGDb = (function () {
     return row;
   }
 
+  async function getActiveUsersStats() {
+    const sb = db();
+    if (!sb) return { totalActive: 0, newThisWeek: 0, pendingCount: 0 };
+    const { data, error } = await sb.from('profiles').select('id, status, created_at');
+    if (error) throw error;
+    const rows = data || [];
+    const activeRows = rows.filter(r => !r.status || r.status === 'active');
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const newThisWeek = activeRows.filter(r => r.created_at && new Date(r.created_at).getTime() >= weekAgo).length;
+    const pendingCount = rows.filter(r => r.status === 'pending').length;
+    const stats = {
+      totalActive: activeRows.length,
+      newThisWeek,
+      pendingCount,
+    };
+    cache.userStats = stats;
+    return stats;
+  }
+
   async function loadAll() {
-    if (isCacheValid() && cache.tags && cache.logs && cache.settings) {
+    if (isCacheValid() && cache.tags && cache.logs && cache.settings && cache.userStats) {
       return {
         tags: cache.tags,
         logs: cache.logs,
-        settings: cache.settings
+        settings: cache.settings,
+        userStats: cache.userStats
       };
     }
 
     const sb = db();
     if (!sb) throw new Error('Supabase not configured');
 
-    const [tagsRes, logsRes, settingsRes] = await Promise.all([
+    const [tagsRes, logsRes, settingsRes, userStats] = await Promise.all([
       sb.from('tags').select('*').order('date_generated', { ascending: false }),
       sb.from('activity_logs').select('*').order('time', { ascending: false }).limit(200),
       sb.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
+      getActiveUsersStats().catch(() => null),
     ]);
 
     if (tagsRes.error) throw tagsRes.error;
@@ -145,12 +168,14 @@ window.KSGDb = (function () {
       tags: (tagsRes.data || []).map(mapTag),
       logs: (logsRes.data || []).map(mapLog),
       settings: mapSettings(settingsRes.data),
+      userStats: userStats || { totalActive: 0, newThisWeek: 0, pendingCount: 0 },
     };
     
     // Update cache
     cache.tags = result.tags;
     cache.logs = result.logs;
     cache.settings = result.settings;
+    cache.userStats = result.userStats;
     cache.timestamp = Date.now();
     
     return result;
@@ -265,8 +290,8 @@ window.KSGDb = (function () {
   }
 
   async function clearLogs(userRole) {
-    if (userRole !== 'superadmin') {
-      throw new Error('Only superadmins can clear logs');
+    if (userRole !== 'admin' && userRole !== 'superadmin') {
+      throw new Error('Only admins can clear logs');
     }
     const sb = db();
     const { error } = await sb.from('activity_logs').delete().neq('id', '00000000-0000-0000-0000-000000000000');
@@ -293,11 +318,12 @@ window.KSGDb = (function () {
 
   async function insertProfile(userId, fullName, email, role = 'admin') {
     const sb = db();
+    const dbRole = role === 'user' ? 'admin' : role;
     const { data, error } = await sb.from('profiles').insert({
       id: userId,
       full_name: fullName,
       email: email,
-      role: role,
+      role: dbRole,
       status: 'pending'
     }).select().single();
     if (error) throw error;
@@ -315,6 +341,7 @@ window.KSGDb = (function () {
     const sb = db();
     const { data, error } = await sb.from('profiles').update({ status }).eq('id', userId).select().single();
     if (error) throw error;
+    cache.userStats = null;
     return data;
   }
 
@@ -356,6 +383,7 @@ window.KSGDb = (function () {
     getProfile,
     insertProfile,
     getPendingUsers,
+    getActiveUsersStats,
     updateUserStatus,
     testConnection,
     mapTag,
